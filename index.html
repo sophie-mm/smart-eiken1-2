@@ -321,7 +321,7 @@ body.printing-checked #printarea{display:block !important}
 .printmean{color:#2f4636}
 }
 
-/* ===== ver2.1 UI ===== */
+/* ===== ver2.2 UI ===== */
 *{font-family:"UDデジタル教科書体 NK","UD デジタル 教科書体 NK","UDデジタル教科書体 NP","UD デジタル 教科書体 NP","UDデジタル教科書体","BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif}
 button,input,select,textarea{font-family:inherit}
 body{max-width:720px;margin:0 auto;padding:0 14px 104px;background:#edf2ed;color:#15241a;line-height:1.7}
@@ -411,6 +411,25 @@ body[data-view="study"]{padding-bottom:24px}
 .chk-tag{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--pbg,#eef7f0);color:#334155;border:1px solid var(--pbd,#cfe3d3)}
 .chk-tag.cat{background:#eef2f0;color:#52665a;border-color:#dde8de}
 body[data-view="wordlist"] #searchbox,body[data-view="checked"] #searchbox,body[data-view="sheet"] #searchbox,body[data-view="help"] #searchbox,body[data-view="custom"] #searchbox{display:none}
+@media(min-width:1024px){
+body{max-width:1180px;padding-bottom:78px}
+body[data-view="overview"] #hdrnav{display:none}
+.apphead{padding:10px 0 2px}
+h1{font-size:27px}
+.stats{margin:9px 0 6px}.stat{padding:5px 2px;border-radius:11px}.stat b{font-size:15px}
+.subpills{margin:0}
+#searchbox{margin:6px 0 2px!important}#searchbox input{padding:8px 16px}
+.top-tabs{padding:6px 2px}.top-tab{padding:7px 15px;font-size:13px}
+.top-cathead{margin:4px 2px 2px}.top-cathead h2{font-size:18px}
+.top-sec{margin:8px 2px 5px}
+.posgrid{grid-template-columns:repeat(7,1fr);gap:6px}
+.pos-tile{padding:8px 4px;border-radius:12px}.pos-tile b{font-size:14px}
+.blockpanel{padding:10px 14px;margin-top:10px;border-radius:16px}
+.blockpanel-head{margin-bottom:7px}.blockpanel-head b{font-size:15px}
+.blockgrid{grid-template-columns:repeat(12,1fr);gap:6px}
+.block-tile{aspect-ratio:auto;height:54px;font-size:17px;border-radius:11px}
+.topfoot{margin:9px 0 2px;line-height:1.6}
+}
 @media print{.bottomnav,.top-tabs,.apphead,#checkedview{display:none!important}
 .printgrid{display:block;columns:2;column-gap:16px}
 .printitem{break-inside:avoid}
@@ -421,7 +440,7 @@ body[data-view="wordlist"] #searchbox,body[data-view="checked"] #searchbox,body[
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.1</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.2</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -2127,7 +2146,7 @@ swipeJudge(dx);
 }, {passive: true});
 })();
 
-/* ===== ver2.1: TOP tabs / POS colours / 重点学習 view ===== */
+/* ===== ver2.2: TOP tabs / POS colours / 重点学習 view ===== */
 let filterOpen = false;
 function toggleFilterPanel(){
   if(view !== "overview"){ showOverview(); }
