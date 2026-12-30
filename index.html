@@ -414,7 +414,7 @@ body[data-view="study"]{padding-bottom:24px}
 .chk-showing{font-size:11px;color:#718276;margin:2px 2px 10px}
 .chk-more{width:100%;background:#fff;border:1px solid #cfe0d2;border-radius:999px;padding:13px;font-weight:900;cursor:pointer;margin:4px 0 0;box-shadow:none}
 .badge-check{background:#dcfce7;color:#166534}.badge-check.off{background:#eef2f0;color:#84958a}
-.ipaloc{font-size:12px;color:#5b7263}.ipaloc button{font-size:12px;padding:2px 10px;border:1px solid #c9d8cc;background:#fff;color:#5b7263;cursor:pointer}.ipaloc button:first-of-type{border-radius:999px 0 0 999px}.ipaloc button:last-of-type{border-radius:0 999px 999px 0}.ipaloc button.on{background:#14532d;color:#fff;border-color:#14532d}
+.ipaloc{font-size:12px;color:#5b7263}.ipaloc button{font-size:12px;padding:2px 10px;border:1px solid #c9d8cc;background:#fff;color:#5b7263;cursor:pointer}.ipaloc button:first-of-type{border-radius:999px 0 0 999px}.ipaloc button:last-of-type{border-radius:0 999px 999px 0}.ipaloc button.on{background:#14532d;color:#fff;border-color:#14532d} .ttsfall{font-size:12px;color:#5b7263;margin-left:10px;white-space:nowrap;cursor:pointer}.ttsfall input{vertical-align:-2px;cursor:pointer}
 .ipa{color:#b91c1c;font-weight:700;font-size:16px;margin-left:10px;white-space:nowrap}.wlw .ipa{font-size:13px;margin-left:8px}
 .chk-tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
 .chk-tag{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--pbg,#eef7f0);color:#334155;border:1px solid var(--pbd,#cfe3d3)}
@@ -449,7 +449,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.4</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -682,7 +682,7 @@ h1{font-size:27px}
 <h3>✕ 間違えた</h3>
 <p>「✕ 間違えた [5]」のボタンと「5」キーは、4択クイズ・スペリングのときにだけあります。単語・頭文字モードではボタンも「5」キーも出ません（間違えたことを記録したいときは、単語・頭文字では「覚えてない [2]」を使ってください）。クイズ・スペリングで「✕ 間違えた [5]」をタップするか、「5」キーを押すと、その単語・フレーズの間違えた回数が1増えます（1つにつき最大9回）。クイズとスペリングで間違えたときは自動で1増えます。「間違えリセット」で0に戻ります。間違えた回数は、どのモードでもカードの横の「✕ n回」で見られます。</p>
 <h3>発音</h3>
-<p>単語・フレーズの横の 🔊 で発音、「🔊 例文」で例文の発音を聞けます。発音は生成音声で、見出しは上の米国／英国の切替、例文は米国です。読み込めないときは端末の読み上げになります。単語モードでは、新しいカードが出てから1秒後にその単語の発音が自動で流れます（他のモードでは答えが分かってしまうので自動では鳴りません）。</p>
+<p>単語・フレーズの横の 🔊 で発音、「🔊 例文」で例文の発音を聞けます。発音は生成音声で、見出しは上の米国／英国の切替、例文は米国です。読み込めないときは無音です。上の「読めない時は端末読み上げ」にチェックを入れると、読み込めないときだけ端末の読み上げになります（最初はOFFです）。単語モードでは、新しいカードが出てから1秒後にその単語の発音が自動で流れます（他のモードでは答えが分かってしまうので自動では鳴りません）。</p>
 <h3>検索</h3>
 <p>英単語・フレーズと意味から探します。最大50件まで表示されます。タップするとそのブロックへ移動します。学習モードでは、検索窓は画面の一番下（使い方ボタンのすぐ上）にあります。</p>
 <h3>ピル（覚えてない n語／✓ 覚えた n語／✕ n語）</h3>
@@ -1286,9 +1286,13 @@ let audioIndex = null, audioIndexPromise = null, curAudio = null, audioStopTimer
 function loadAudioIndex(){ if(!audioIndexPromise) audioIndexPromise = fetch("smart2-audio-index.json").then(r => { if(!r.ok) throw 0; return r.json(); }).then(j => audioIndex = j).catch(() => { audioIndexPromise = null; return null; }); return audioIndexPromise; }
 function stopAudio(){ audioSeq++; if(audioStopTimer){ clearInterval(audioStopTimer); audioStopTimer = null; } if(curAudio){ try{ curAudio.pause(); }catch(e){} } if("speechSynthesis" in window) speechSynthesis.cancel(); }
 function cleanWordText(w){ return String(w || "").replace(/~/g, "something").replace(/\bV-ing\b/g, "doing something").replace(/\bN\b/g, "something").replace(/\([^)]*\)/g, "").replace(/\//g, " ").trim(); }
+let ttsFallbackOn = false; try{ ttsFallbackOn = localStorage.getItem("smart2_tts_fallback") === "1"; }catch(err){}
+function setTtsFallback(on){ ttsFallbackOn = !!on; try{ localStorage.setItem("smart2_tts_fallback", on ? "1" : "0"); }catch(err){} }
+function paintTtsFallback(){ const c = document.getElementById("tts-fallback"); if(c) c.checked = ttsFallbackOn; }
+paintTtsFallback(); document.addEventListener("DOMContentLoaded", paintTtsFallback);
 async function speakEntry(e, kind){
   if(!e) return;
-  const fallback = () => { if(kind === "example") speakTts(ttsText(e.ex)); else speakTts(cleanWordText(e.w)); };
+  const fallback = () => { if(!ttsFallbackOn) return; if(kind === "example") speakTts(ttsText(e.ex)); else speakTts(cleanWordText(e.w)); };
   stopAudio(); const seq = audioSeq;
   const idx = await loadAudioIndex();
   if(seq !== audioSeq) return;
