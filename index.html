@@ -348,6 +348,7 @@ body:not([data-view="overview"]) .eyebrow,body:not([data-view="overview"]) .apps
 body:not([data-view="overview"]) .stats,body:not([data-view="overview"]) .subpills{display:none}
 body:not([data-view="overview"]) h1{font-size:22px}
 body:not([data-view="overview"]) .apphead{padding-top:12px}
+.stats,.subpills,.top-cathead,.top-sec{display:none!important}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0 8px}
 .stat{background:#fff;border:1px solid #dde8de;border-radius:14px;padding:9px 2px;text-align:center;margin:0;box-shadow:none}
 .stat b{display:block;font-size:17px;line-height:1.3}
@@ -448,7 +449,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.3</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.4</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -681,7 +682,7 @@ h1{font-size:27px}
 <h3>✕ 間違えた</h3>
 <p>「✕ 間違えた [5]」のボタンと「5」キーは、4択クイズ・スペリングのときにだけあります。単語・頭文字モードではボタンも「5」キーも出ません（間違えたことを記録したいときは、単語・頭文字では「覚えてない [2]」を使ってください）。クイズ・スペリングで「✕ 間違えた [5]」をタップするか、「5」キーを押すと、その単語・フレーズの間違えた回数が1増えます（1つにつき最大9回）。クイズとスペリングで間違えたときは自動で1増えます。「間違えリセット」で0に戻ります。間違えた回数は、どのモードでもカードの横の「✕ n回」で見られます。</p>
 <h3>発音</h3>
-<p>単語・フレーズの横の 🔊 で発音、「🔊 例文」で例文の発音を聞けます。単語モードでは、新しいカードが出てから1秒後にその単語の発音が自動で流れます（他のモードでは答えが分かってしまうので自動では鳴りません）。</p>
+<p>単語・フレーズの横の 🔊 で発音、「🔊 例文」で例文の発音を聞けます。発音は生成音声で、見出しは上の米国／英国の切替、例文は米国です。読み込めないときは端末の読み上げになります。単語モードでは、新しいカードが出てから1秒後にその単語の発音が自動で流れます（他のモードでは答えが分かってしまうので自動では鳴りません）。</p>
 <h3>検索</h3>
 <p>英単語・フレーズと意味から探します。最大50件まで表示されます。タップするとそのブロックへ移動します。学習モードでは、検索窓は画面の一番下（使い方ボタンのすぐ上）にあります。</p>
 <h3>ピル（覚えてない n語／✓ 覚えた n語／✕ n語）</h3>
@@ -795,7 +796,7 @@ localStorage.removeItem("eiken1smart_star_mirror_v1");
 function isChecked(e){ return !!checks[fkey(e)];}
 function checkCount(){ return Object.keys(checks).filter(k => checks[k] && CUR_KEYS.has(k)).length;}
 function setCheck(e, on, save){ const k = fkey(e); if(on) checks[k] = true; else delete checks[k]; if(save !== false) saveCheck();}
-function toggleCheckEntry(e){ setCheck(e, !isChecked(e));}
+function toggleCheckEntry(e){ const on = !isChecked(e); setCheck(e, on); if(on) speakEntry(e, "word"); if(false) speakTts(e.w.replace(/~/g, "something").replace(/\bV-ing\b/g, "doing something").replace(/\bN\b/g, "something").replace(/\([^)]*\)/g, "").replace(/\//g, " ").trim());}
 function toggleCheckCurrent(){ const e = cur(); if(!e) return; toggleCheckEntry(e); updateTopFilterCount(); render();}
 function toggleCheckInList(di){ toggleCheckEntry(DATA[di]); updateTopFilterCount(); renderWordList();}
 const MISS_KEY = "eiken1smart_miss_v1";
@@ -1267,15 +1268,56 @@ function ttsText(ex){
 if(!ex) return "";
 return ex.split("\n").map(l => l.replace(/^\([^)]*\)\s*/, "")).join(" ");
 }
-function speak(text){
+function speakTts(text){
 if(!("speechSynthesis" in window) ||!text) return;
 speechSynthesis.cancel();
 const u = new SpeechSynthesisUtterance(text);
-u.lang = "en-US"; u.rate = 0.9;
+u.lang = (typeof ipaLocale !== "undefined" && ipaLocale === "uk") ? "en-GB" : "en-US"; u.rate = 0.9;
+const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith(u.lang.toLowerCase()));
+if(vs.length) u.voice = vs[0];
 speechSynthesis.speak(u);
 }
 // 単語モードモードでは、新しいカードが出てから1秒後にその単語を自動で発音する。
 // 他のモードでは答えが分かってしまうので自動では鳴らさない。
+
+// 生成音声（Releases audio-v1、609ブロック）: 見出し米/英・例文米。索引は初回だけ遅延読込。失敗時は端末TTS。
+const AUDIO_BASE = "https://github.com/sophie-mm/smart-eiken1-2/releases/download/audio-v1/";
+let audioIndex = null, audioIndexPromise = null, curAudio = null, audioStopTimer = null, audioSeq = 0;
+function loadAudioIndex(){ if(!audioIndexPromise) audioIndexPromise = fetch("smart2-audio-index.json").then(r => { if(!r.ok) throw 0; return r.json(); }).then(j => audioIndex = j).catch(() => { audioIndexPromise = null; return null; }); return audioIndexPromise; }
+function stopAudio(){ audioSeq++; if(audioStopTimer){ clearInterval(audioStopTimer); audioStopTimer = null; } if(curAudio){ try{ curAudio.pause(); }catch(e){} } if("speechSynthesis" in window) speechSynthesis.cancel(); }
+function cleanWordText(w){ return String(w || "").replace(/~/g, "something").replace(/\bV-ing\b/g, "doing something").replace(/\bN\b/g, "something").replace(/\([^)]*\)/g, "").replace(/\//g, " ").trim(); }
+async function speakEntry(e, kind){
+  if(!e) return;
+  const fallback = () => { if(kind === "example") speakTts(ttsText(e.ex)); else speakTts(cleanWordText(e.w)); };
+  stopAudio(); const seq = audioSeq;
+  const idx = await loadAudioIndex();
+  if(seq !== audioSeq) return;
+  const setName = kind === "example" ? "example-us" : ((typeof ipaLocale !== "undefined" && ipaLocale === "uk") ? "word-uk" : "word-us");
+  const ent = idx && idx[setName] && idx[setName][e.cat + "-" + e.no];
+  if(!ent){ fallback(); return; }
+  const file = "smart2-" + setName + "-blk" + String(ent[0]).padStart(3, "0") + ".mp3";
+  const a = curAudio || (curAudio = new Audio());
+  a.preload = "auto";
+  let settled = false;
+  const fail = () => { if(settled || seq !== audioSeq) return; settled = true; fallback(); };
+  const startPlay = () => {
+    if(settled || seq !== audioSeq) return; settled = true;
+    try{ a.currentTime = ent[1]; }catch(err){}
+    const p = a.play(); if(p && p.catch) p.catch(() => { if(seq === audioSeq) fallback(); });
+    if(audioStopTimer) clearInterval(audioStopTimer);
+    audioStopTimer = setInterval(() => { if(seq !== audioSeq){ clearInterval(audioStopTimer); audioStopTimer = null; return; } if(a.currentTime >= ent[2] - 0.03){ clearInterval(audioStopTimer); audioStopTimer = null; a.pause(); } }, 40);
+  };
+  if(a.dataset.file !== file){ a.src = AUDIO_BASE + file; a.dataset.file = file; }
+  if(a.readyState >= 1){ startPlay(); }
+  else{
+    const onMeta = () => { cleanup(); startPlay(); };
+    const onErr = () => { cleanup(); fail(); };
+    const cleanup = () => { a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("error", onErr); };
+    a.addEventListener("loadedmetadata", onMeta); a.addEventListener("error", onErr);
+    a.load();
+    setTimeout(() => { if(!settled && seq === audioSeq && a.readyState < 1){ cleanup(); fail(); } }, 8000);
+  }
+}
 let speakTimer = null, speakKey = null, lastAutoSpokenKey = null;
 function scheduleAutoSpeak(e){
 if(view !== "study" || mode !== "learn" || !e){
@@ -1289,7 +1331,7 @@ speakKey = k;
 speakTimer = setTimeout(() => {
 speakTimer = null; speakKey = null;
 const c = cur();
-if(view === "study" && mode === "learn" && c && fkey(c) === k){ lastAutoSpokenKey = k; speak(c.w);}
+if(view === "study" && mode === "learn" && c && fkey(c) === k){ lastAutoSpokenKey = k; speakEntry(c, "word");}
 }, 1000);
 }
 function exHtml(e){
@@ -1387,8 +1429,8 @@ function countPillHtml(){ return '<span class="countpill cardcount">' + countTex
 function countTopHtml(){ return '<div class="cardcount-top">' + countPillHtml() + '</div>';}
 function renderLearn(e, card, tools){
 let h = '<div class="wordrow"><span class="word">' + esc(e.w) + '</span>' + ipaHtml(e)
-+ '<button class="speak" onclick="speak(cur().w)">🔊</button>'
-+ (e.ex? '<button class="speak" onclick="speak(ttsText(cur().ex))">🔊 例文</button>': '')
++ '<button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button>'
++ (e.ex? '<button class="speak" onclick="speakEntry(cur(),\'example\')">🔊 例文</button>': '')
 + countPillHtml()
 + '</div>';
 h += '<div class="mean">' + esc(e.mean) + '</div>';
@@ -1425,8 +1467,8 @@ h += exjHtml(e);
 }
 if(done){
 h += '<div class="wordrow"><span class="word" style="font-size:24px">' + esc(e.w) + '</span>'
-+ '<button class="speak" onclick="speak(cur().w)">🔊</button>'
-+ (e.ex? '<button class="speak" onclick="speak(ttsText(cur().ex))">🔊 例文</button>': '')
++ '<button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button>'
++ (e.ex? '<button class="speak" onclick="speakEntry(cur(),\'example\')">🔊 例文</button>': '')
 + countPillHtml()
 + '</div>';
 h += exHtml(e);
@@ -1480,7 +1522,7 @@ h += '</div>';
 if(q.answered){
 const ok = q.pickedI === q.correctI;
 h += '<div class="result ' + (ok? "ok": "ng") + '">' + (ok? "⭕ 正解！": "❌ 不正解…") +
-'<br>答え：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speak(cur().w)">🔊</button> — ' + esc(e.mean) + '</div>';
+'<br>答え：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button> — ' + esc(e.mean) + '</div>';
 if(!ok){
 const wrong = q.choices.find(c => c._i === q.pickedI);
 if(wrong){
@@ -1515,7 +1557,7 @@ h += exjHtml(e);
 h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
 if(spell.checked){
 h += '<div class="result ' + (spell.ok? "ok": "ng") + '">' + (spell.ok? "⭕ 正解！": "❌ 不正解…") +
-'<br>正しいつづり：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speak(cur().w)">🔊</button><br>あなたの答え：' + esc(spell.input) + '</div>';
+'<br>正しいつづり：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button><br>あなたの答え：' + esc(spell.input) + '</div>';
 h += exHtml(e) + metaHtml(e);
 }
 card.innerHTML = h;
