@@ -457,7 +457,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.0</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.1</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1572,7 +1572,7 @@ h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" aut
 if(spell.checked){
 h += '<div class="result ' + (spell.ok? "ok": "ng") + '">' + (spell.ok? "⭕ 正解！": "❌ 不正解…") +
 '<br>正しいつづり：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button><br>あなたの答え：' + esc(spell.input) + '</div>';
-h += exHtml(e) + metaHtml(e);
+h += spellAnswerHtml(e, spell.ok) + exHtml(e) + metaHtml(e);
 }
 card.innerHTML = h;
 const inp = document.getElementById("spellinput");
@@ -1589,6 +1589,44 @@ tools.innerHTML = spell.checked
 ? '<button onclick="next()">次へ →</button>'
 : '<button onclick="checkSpell()">答え合わせ</button>';
 }
+
+// SPELL答え合わせのフィードバック: 正解はピンポーン、間違いは「惜しい」
+function spellFeedback(ok){
+if(ok){
+try{
+const AC = window.AudioContext || window.webkitAudioContext;
+if(AC){
+const ctx = spellFeedback.ctx || (spellFeedback.ctx = new AC());
+if(ctx.state === "suspended") ctx.resume();
+[[1318.5,0],[1046.5,0.16]].forEach(([f,t]) => {
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type = "sine"; o.frequency.value = f;
+g.gain.setValueAtTime(0.0001, ctx.currentTime+t);
+g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime+t+0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+t+0.45);
+o.connect(g); g.connect(ctx.destination);
+o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+0.5);
+});
+}
+}catch(err){}
+} else {
+try{
+if("speechSynthesis" in window){
+const u = new SpeechSynthesisUtterance("惜しい");
+u.lang = "ja-JP"; u.rate = 1.0;
+const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith("ja"));
+if(v) u.voice = v;
+speechSynthesis.speak(u);
+}
+}catch(err){}
+}
+}
+function spellAnswerHtml(e, ok){
+return '<div style="text-align:center;margin:14px 0">' +
+(ok? '<div style="font-size:20px;font-weight:900;color:#15803d">ピンポーン！</div>'
+: '<div style="font-size:20px;font-weight:900;color:#b45309">惜しい</div>') +
+'<div class="word" style="font-size:36px">' + esc(e.w) + '</div>' + ipaHtml(e) + '</div>';
+}
 function checkSpell(){
 const e = cur(); if(!e ||!spell || spell.checked) return;
 const inp = document.getElementById("spellinput");
@@ -1597,6 +1635,7 @@ spell.input = ans; spell.checked = true;
 spell.ok = lettersOnly(ans) === lettersOnly(e.w);
 spellScore.total++;
 if(spell.ok){ spellScore.ok++; setLearnedFlag(e);} else if(mode==="smart") smartMiss(e); else if(bumpMiss(e)) return;
+spellFeedback(spell.ok);
 render();
 }
 
@@ -1729,7 +1768,7 @@ h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" aut
 if(smart.checked){
 h += '<div class="result ' + (smart.ok? "ok": "ng") + '">' + (smart.ok? "⭕ 正解！": "❌ 不正解…（他の単語のあと、もう一度出ます）") +
 '<br>正しいつづり：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button><br>あなたの答え：' + esc(smart.input) + '</div>';
-h += exHtml(e) + metaHtml(e);
+h += spellAnswerHtml(e, smart.ok) + exHtml(e) + metaHtml(e);
 }
 card.innerHTML = h;
 const inp = document.getElementById("spellinput");
@@ -1758,6 +1797,7 @@ smart.input = ans; smart.checked = true;
 smart.ok = lettersOnly(ans) === lettersOnly(e.w);
 spellScore.total++;
 if(smart.ok){ spellScore.ok++; setLearnedFlag(e);} else smartMiss(e);
+spellFeedback(smart.ok);
 render();
 }
 function smartClozeHtml(e){
