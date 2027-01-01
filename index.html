@@ -475,7 +475,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.7</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.8</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1552,14 +1552,14 @@ h += '<div class="qrow"><p>この意味の英単語は？</p><button onclick="ne
 h += '<div class="qrow"><p>この英単語の意味は？</p><button onclick="next()">次の問題 (Enterでも)</button>' + countPillHtml() + '</div><div class="word" style="font-size:24px">' + esc(e.w) + '</div>';
 }
 h += '<div class="choices">';
-q.choices.forEach(c => {
+q.choices.forEach((c, ci) => {
 let cls = "";
 if(q.answered){
 if(c._i===q.correctI) cls = "correct";
 else if(c._i===q.pickedI) cls = "wrong";
 }
 h += '<button class="' + cls + '" ' + (q.answered? "disabled": "") +
-' onclick="answerQuiz(' + c._i + ')">' + esc(quizDir==="j2e"? c.w: c.mean) + '</button>';
+' onclick="answerQuiz(' + c._i + ')">[' + (ci + 1) + '] ' + esc(quizDir==="j2e"? c.w: c.mean) + '</button>';
 });
 h += '</div>';
 if(q.answered){
@@ -2375,6 +2375,13 @@ document.addEventListener("keydown", ev => {
 if (view !== "study") return;
 if (ev.target && ev.target.id && ev.target.id.indexOf("cu-") === 0) return;
 const t = ev.target || {};
+if (/^[1-4]$/.test(ev.key) && quiz && !quiz.answered && (mode === "quiz" || (mode === "smart" && smart && smart.task && smart.task.stage === "quiz"))) {
+if (ev.repeat) return;
+if (t.tagName === "SELECT") return;
+if (t.id === "search" || t.id === "spellinput") return;
+ev.preventDefault();
+answerQuiz(quiz.choices[Number(ev.key) - 1]._i); return;
+}
 if (ev.key === "1") {
 if (ev.repeat) return;
 if (t.tagName === "SELECT") return;
