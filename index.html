@@ -457,7 +457,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.8</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.9</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1609,12 +1609,23 @@ const pool = list.length? list.slice(): DATA.slice();
 const words = shuffleArr(pool).slice(0, Math.min(10, pool.length));
 smart = {savedList:list, savedIdx:idx, pool:pool, words:words, queue:[], task:null,
 done:{}, wrong:0, total:0, finished:false};
-["word","quiz","spell"].forEach(st => {
-let order = shuffleArr(words);
+// 3語ずつの組で、WORD→QUIZ→(次の組のWORD)→SPELL…と挟んで回す
+const groups = [];
+const sizes = words.length===10? [3,3,2,2]: null;
+if(sizes){ let at=0; sizes.forEach(n => { groups.push(words.slice(at,at+n)); at+=n;});}
+else for(let i=0;i<words.length;i+=3) groups.push(words.slice(i,i+3));
+const pushStage = (g, st) => {
+let order = shuffleArr(g);
 const last = smart.queue.length? smart.queue[smart.queue.length-1].e: null;
 if(last && order.length>1 && order[0]===last){ const t=order[0]; order[0]=order[1]; order[1]=t;}
 order.forEach(e => smart.queue.push({e:e, stage:st}));
+};
+groups.forEach((g, gi) => {
+pushStage(g, "word");
+pushStage(g, "quiz");
+if(gi >= 1) pushStage(groups[gi-1], "spell");
 });
+pushStage(groups[groups.length-1], "spell");
 smartAdvance();
 }
 function exitSmart(){
@@ -1643,7 +1654,7 @@ if(wrong){
 smart.wrong++;
 // 他の単語を挟んで同じ段階を再出題（直後には出さない）
 let pos = Math.min(smart.queue.length, 3);
-while(pos < smart.queue.length && smart.queue[pos-1] && smart.queue[pos-1].e===t.e) pos++;
+while(pos < smart.queue.length && ((smart.queue[pos-1] && smart.queue[pos-1].e===t.e) || (smart.queue[pos] && smart.queue[pos].e===t.e))) pos++;
 smart.queue.splice(pos, 0, {e:t.e, stage:t.stage});
 } else {
 smart.done[fkey(t.e)+"|"+t.stage] = true;
