@@ -457,7 +457,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.7</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.8</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1677,6 +1677,7 @@ return;
 const e = smart.task.e, st = smart.task.stage;
 if(st==="quiz"){
 renderQuiz(e, card, tools);
+tools.innerHTML = "";
 card.innerHTML = smartProgressHtml() + card.innerHTML;
 return;
 }
@@ -1696,7 +1697,7 @@ h += '<div class="wordrow"><span class="word">' + esc(e.w) + '</span>' + ipaHtml
 (e.ex? '<button class="speak" onclick="speakEntry(cur(),\'example\')">🔊 例文</button>': '') + '</div>';
 h += '<div class="mean">' + esc(e.mean) + '</div>' + exHtml(e) + metaHtml(e);
 card.innerHTML = h;
-tools.innerHTML = flagButtonsHtml(e) + '<button onclick="next()">次へ →</button>';
+tools.innerHTML = flagButtonsHtml(e);
 }
 return;
 }
@@ -1727,7 +1728,7 @@ if(!smart.checked) inp.focus(); else inp.disabled = true;
 inp.addEventListener("input", () => { smart.input = inp.value;});
 }
 tools.innerHTML = smart.checked
-? '<button onclick="next()">次へ →</button>'
+? ''
 : '<button onclick="smartHint()">ヒント' + (smart.hint===0? "（例文）": "（＋1文字）") + '</button><button onclick="smartCheckSpell()">答え合わせ</button>';
 }
 function smartHint(){
