@@ -475,7 +475,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.9</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver5.0</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1036,7 +1036,7 @@ if(reviewing) exitReviewState();
 studySource = "filter";
 buildList();
 showView("study");
-if(autoReview && !reviewing && reviewCount() >= 5){ startReview(); return;}
+if(autoReview && !reviewing && reviewCount() >= 5 && mode!=="smart" && mode!=="none"){ startReview(); return;}
 scheduleAutoSpeak(cur());
 }
 function enterFilterList(){
@@ -1294,7 +1294,7 @@ if(reviewing) exitReviewState();
 currentBlock = n;
 buildBlockList();
 showView("study");
-if(autoReview &&!reviewing && reviewCount() >= 5){ startReview(); return;}
+if(autoReview &&!reviewing && reviewCount() >= 5 && mode!=="smart" && mode!=="none"){ startReview(); return;}
 scheduleAutoSpeak(cur());
 }
 function cur(){ return list.length? list[idx]: null;}
@@ -1419,7 +1419,7 @@ ab.disabled = reviewing || mode==="smart";
 const mb = document.getElementById("manualreviewbtn");
 mb.style.display = qn > 0? "": "none";
 mb.disabled = reviewing || mode==="smart";
-document.getElementById("reviewbanner").style.display = (reviewing && mode!=="smart")? "flex": "none";
+document.getElementById("reviewbanner").style.display = (reviewing && mode!=="smart" && mode!=="none")? "flex": "none";
 document.getElementById("miss").disabled = reviewing;
 document.getElementById("f-flag").disabled = reviewing;
 document.getElementById("f-shuffle").disabled = reviewing;
@@ -1444,7 +1444,7 @@ const e = cur();
 countCard(e);
 scheduleAutoSpeak(e);
 document.getElementById("dailycount").textContent = dailyCountToday() + "回";
-document.getElementById("studynav").style.display = (mode==="smart" && smart && smart.finished)? "none": "";
+document.getElementById("studynav").style.display = ((mode==="smart" && smart && smart.finished) || mode==="none")? "none": "";
 const card = document.getElementById("card");
 const tools = document.getElementById("tools");
 tools.innerHTML = "";
@@ -2481,7 +2481,7 @@ return;
 }
 if(idx >= list.length) idx = 0;
 // 自動復習ONなら、復習待ちが5件たまっていたら復習タイムへ（左右どちらのスワイプでも確認）
-if(autoReview &&!reviewing && reviewCount() >= 5){ startReview(); return;}
+if(autoReview &&!reviewing && reviewCount() >= 5 && mode!=="smart" && mode!=="none"){ startReview(); return;}
 render();
 }
 (function(){
