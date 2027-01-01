@@ -457,7 +457,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.1</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.2</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -525,8 +525,8 @@ h1{font-size:27px}
 <div id="wordlist" style="display:none"></div>
 <div id="studyview" style="display:none">
 <div class="modebox">
-<button id="m-learn" class="on" onclick="setMode('learn')"><span class="men">WORD</span><span class="mja">単語</span></button>
-<button id="m-hint" class="accent-lav" onclick="setMode('hint')"><span class="men">HINT</span><span class="mja">頭文字</span></button>
+<button id="m-none" class="on" onclick="setMode('none')"><span class="men">モードを</span><span class="mja">選んでください</span></button>
+<button id="m-learn" onclick="setMode('learn')"><span class="men">WORD</span><span class="mja">単語</span></button>
 <button id="m-quiz" class="accent-mint" onclick="setMode('quiz')"><span class="men">QUIZ</span><span class="mja">4択クイズ</span></button>
 <button id="m-spell" class="accent-peach" onclick="setMode('spell')"><span class="men">SPELL</span><span class="mja">スペリング</span></button>
 <button id="m-smart" class="accent-smart" onclick="setMode('smart')"><span class="men">SMART</span><span class="mja">10語回し</span></button>
@@ -765,7 +765,7 @@ let cefrSel = "all", posSel = "all", starOnly = false, checkOnly = false, catSel
 let sheetCat = "all", sheetUndo = null;
 let studySource = "block", listSource = "block";
 let missMin = 0;
-let list = [], idx = 0, mode = "learn";
+let list = [], idx = 0, mode = "none";
 let helpOpen = false;
 let quizDir = "j2e";
 let reveal = 1;
@@ -1405,8 +1405,8 @@ document.getElementById("qdir").style.display = (mode==="quiz" || (mode==="smart
 document.getElementById("score").textContent =
 mode==="quiz"? ("4択：正解 " + quizScore.ok + " / 出題 " + quizScore.total):
 mode==="spell"? ("スペリング：正解 " + spellScore.ok + " / 出題 " + spellScore.total): "";
-const accents = {learn:"", hint:"accent-lav", quiz:"accent-mint", spell:"accent-peach", smart:"accent-smart"};
-["learn","hint","quiz","spell","smart"].forEach(m => {
+const accents = {none:"", learn:"", quiz:"accent-mint", spell:"accent-peach", smart:"accent-smart"};
+["none","learn","quiz","spell","smart"].forEach(m => {
 document.getElementById("m-"+m).className = accents[m] + ((mode===m)? " on": "");
 });
 document.getElementById("blockprog").innerHTML = studySource === "filter"? filterProgressHtml(flags, learned, miss): blockProgressHtml(flags, learned, miss);
@@ -1432,7 +1432,8 @@ card.innerHTML = countTopHtml() + (flagOnly
 : '<p>あう単語がありません。絞り込みを変えてみてください。</p>');
 return;
 }
-if(mode==="smart") renderSmart(card, tools);
+if(mode==="none"){ card.innerHTML = '<div class="smart-word"><p class="note" style="text-align:center;font-size:16px">モードを選んでください</p></div>'; tools.innerHTML = ""; }
+else if(mode==="smart") renderSmart(card, tools);
 else if(mode==="learn") renderLearn(e, card, tools);
 else if(mode==="hint") renderHint(e, card, tools);
 else if(mode==="quiz") renderQuiz(e, card, tools);
