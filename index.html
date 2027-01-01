@@ -470,7 +470,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.9</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.0</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1582,7 +1582,7 @@ const total = hintLetters(e.w);
 const first = (e.w.match(/[A-Za-z]/)||[""])[0];
 let h = countTopHtml() + '<div class="mean">' + esc(e.mean) + '</div>';
 h += '<p class="note">頭文字：<b>' + esc(first) + '</b>　（' + total + '文字）</p>';
-h += exjHtml(e);
+h += smartClozeHtml(e);
 h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
 if(spell.checked){
 h += '<div class="result ' + (spell.ok? "ok": "ng") + '">' + (spell.ok? "⭕ 正解！": "❌ 不正解…") +
@@ -1778,7 +1778,7 @@ return;
 }
 // SPELL
 const letters = e.w.replace(/[^A-Za-z]/g, "");
-const shown = Math.min(letters.length, 1 + Math.max(0, smart.hint-1));
+const shown = Math.min(letters.length, 1 + smart.hint);
 let blank = "";
 let li = 0;
 for(const ch of e.w){
@@ -1788,7 +1788,7 @@ else blank += ch;
 let h = smartProgressHtml() + '<div class="mean">' + esc(e.mean) + '</div>';
 h += '<div class="smart-blank">' + esc(blank) + '</div>';
 h += '<p class="note" style="text-align:center">頭文字は表示済み・全' + letters.length + '文字</p>';
-if(smart.hint >= 1) h += smartClozeHtml(e);
+h += smartClozeHtml(e);
 h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
 if(smart.checked){
 h += spellAnswerHtml(e, smart.ok);
@@ -1805,7 +1805,7 @@ inp.addEventListener("input", () => { smart.input = inp.value;});
 }
 tools.innerHTML = smart.checked
 ? ''
-: '<button onclick="smartHint()">ヒント' + (smart.hint===0? "（例文）": "（＋1文字）") + '</button><button onclick="smartCheckSpell()">答え合わせ</button>';
+: '<button onclick="smartHint()">ヒント（＋1文字）</button><button onclick="smartCheckSpell()">答え合わせ</button>';
 }
 function smartHint(){
 if(!smart || smart.checked) return;
