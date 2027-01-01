@@ -471,7 +471,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.3</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.4</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -550,7 +550,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div id="reviewbanner">復習タイム🔥 <button onclick="endReview()">復習おわり →</button></div>
 <div class="card" id="card"></div>
 <div id="tools"></div>
-<div class="nav"><button class="navmain" onclick="prev()">← 前へ</button><button class="navmain navnext" onclick="next()">次へ →</button><button id="missbtn" onclick="markMiss()">✕ 間違えた [5]</button><button id="clearmissbtn" onclick="clearMiss()">間違えリセット</button><span id="misspill" class="score" style="background:#ffe4e6;color:#9f1239;visibility:hidden"></span><button id="snoozebtn" onclick="snoozeEntry()">しばらく出さない [0]</button></div>
+<div class="nav" id="studynav"><button class="navmain" onclick="prev()">← 前へ</button><button class="navmain navnext" onclick="next()">次へ →</button><button id="missbtn" onclick="markMiss()">✕ 間違えた [5]</button><button id="clearmissbtn" onclick="clearMiss()">間違えリセット</button><span id="misspill" class="score" style="background:#ffe4e6;color:#9f1239;visibility:hidden"></span><button id="snoozebtn" onclick="snoozeEntry()">しばらく出さない [0]</button></div>
 <div style="margin:6px 0">
 <button id="qdir" onclick="toggleDir()">出題：意味 → 英単語</button>
 <span id="score" class="score"></span>
@@ -1433,6 +1433,7 @@ const e = cur();
 countCard(e);
 scheduleAutoSpeak(e);
 document.getElementById("dailycount").textContent = dailyCountToday() + "回";
+document.getElementById("studynav").style.display = (mode==="smart" && smart && smart.finished)? "none": "";
 const card = document.getElementById("card");
 const tools = document.getElementById("tools");
 tools.innerHTML = "";
