@@ -470,7 +470,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.4</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1690,7 +1690,7 @@ function smartAdvance(){
 quiz = null; spell = null;
 smart.task = smart.queue.shift() || null;
 if(!smart.task){ smart.finished = true; return;}
-smart.revealed = false; smart.hint = 0; smart.checked = false; smart.ok = false; smart.input = "";
+smart.revealed = false; smart.spokenKey = null; smart.hint = 0; smart.checked = false; smart.ok = false; smart.input = "";
 idx = smart.words.indexOf(smart.task.e);
 list = smart.words;
 }
@@ -1748,6 +1748,8 @@ return;
 if(st==="word"){
 let h = smartProgressHtml();
 if(!smart.revealed){
+const sk = fkey(e);
+if(smart.spokenKey !== sk){ smart.spokenKey = sk; setTimeout(() => { if(mode==="smart" && smart.task && smart.task.e===e &&!smart.revealed) speakEntry(e, "word");}, 250);}
 h += '<div class="smart-word" onclick="smart.revealed=true;render()"><span class="word">' + esc(e.w) + '</span>' + ipaHtml(e) +
 '<p class="note" style="text-align:center">クリックすると訳が出ます</p></div>';
 card.innerHTML = h;
