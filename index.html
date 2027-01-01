@@ -475,7 +475,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver5.0</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver5.1</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1749,6 +1749,7 @@ const pool = smart.pool;
 list = pool; idx = 0;
 startSmart(); render();
 }
+function smartFinishToTop(){ exitSmart(); mode = "none"; showOverview(); }
 function smartFinishToLearn(){ exitSmart(); mode = "learn"; reveal = 1; render();}
 function smartStageLabel(st){ return st==="word"? "WORD 単語": st==="quiz"? "QUIZ 4択": "SPELL スペリング";}
 function smartProgressHtml(){
@@ -1763,7 +1764,7 @@ if(smart.finished){
 card.innerHTML = '<div class="smart-stage">SMART</div><div class="mean">🎉 10語クリア！</div>' +
 '<p class="note">QUIZ・SPELL 合計 ' + smart.total + '問中、間違い ' + smart.wrong + '回でした。</p>' +
 smart.words.map(e => '<div class="wlrow"><div class="wlmain"><span class="wlw">' + esc(e.w) + '</span><span class="wlm">' + esc(e.mean) + '</span></div></div>').join("");
-tools.innerHTML = '<button onclick="smartRestart()">もう10語</button><button onclick="smartFinishToLearn()">WORDモードへ</button>';
+tools.innerHTML = '<button onclick="smartRestart()">もう10語</button><button onclick="smartFinishToTop()">TOPへ</button>';
 return;
 }
 const e = smart.task.e, st = smart.task.stage;
