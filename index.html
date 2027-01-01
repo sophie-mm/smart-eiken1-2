@@ -457,7 +457,7 @@ h1{font-size:27px}
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.9</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.0</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -883,7 +883,7 @@ function queueForReview(k){
 if(reviewing) return false;
 if(isSnoozedKey(k)) return false;
 if(!reviewq.includes(k)){ reviewq.push(k); saveReviewQ();}
-if(autoReview && reviewCount() >= 5 &&!reviewing){ startReview(); return true;}
+if(autoReview && reviewCount() >= 5 &&!reviewing && mode!=="smart"){ startReview(); return true;}
 return false;
 }
 function bumpMiss(e){ const k = fkey(e); miss[k] = Math.min((miss[k]||0)+1, 9); saveMiss(); return queueForReview(k);}
@@ -1390,10 +1390,10 @@ qp.style.display = "";
 const ab = document.getElementById("autoreviewbtn");
 ab.textContent = "自動復習：" + (autoReview? "ON": "OFF");
 ab.className = autoReview? "on": "";
-ab.disabled = reviewing;
+ab.disabled = reviewing || mode==="smart";
 const mb = document.getElementById("manualreviewbtn");
 mb.style.display = qn > 0? "": "none";
-mb.disabled = reviewing;
+mb.disabled = reviewing || mode==="smart";
 document.getElementById("reviewbanner").style.display = reviewing? "flex": "none";
 document.getElementById("miss").disabled = reviewing;
 document.getElementById("f-flag").disabled = reviewing;
@@ -1862,6 +1862,7 @@ reviewq = reviewq.filter(k =>!keys.includes(k));
 saveReviewQ();
 }
 function startManualReview(){
+if(mode==="smart") return;
 if(reviewing || reviewCount() === 0) return;
 const take = takeReviewKeys(5);
 const entries = take.map(k => BY_FKEY.get(k)).filter(e => e &&!isSnoozed(e));
@@ -1875,7 +1876,7 @@ showView("study");
 render();
 }
 function startReview(){
-if(reviewing) return;
+if(mode==="smart" || reviewing) return;
 const take = takeReviewKeys(5);
 if(take.length < 5) return;
 const entries = take.map(k => BY_FKEY.get(k)).filter(e => e &&!isSnoozed(e));
@@ -1889,7 +1890,7 @@ showView("study");
 render();
 }
 function startReviewAll(){
-if(reviewing || reviewCount() === 0) return;
+if(mode==="smart" || reviewing || reviewCount() === 0) return;
 const take = takeReviewKeys(Infinity);
 const entries = take.map(k => BY_FKEY.get(k)).filter(e => e &&!isSnoozed(e));
 if(!entries.length){ removeReviewKeys(take); render(); return;}
