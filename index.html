@@ -470,7 +470,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.6</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1439,6 +1439,7 @@ const mp = document.getElementById("misspill");
 const mcNow = e? missCount(e): 0;
 mp.textContent = mcNow? "✕ " + mcNow + "回": "✕ 9回";
 mp.style.visibility = mcNow? "visible": "hidden";
+if(mode==="none"){ card.innerHTML = '<div class="smart-word"><p class="note" style="text-align:center;font-size:16px">モードを選んでください</p></div>'; tools.innerHTML = ""; return; }
 if(!e){
 card.innerHTML = countTopHtml() + (flagOnly
 ? '<p>覚えてないにした単語が、ここにはまだありません。<br>単語モードで「覚えてない」をつけてみましょう。</p>'
@@ -1658,7 +1659,12 @@ render();
 let smart = null;
 function smartMiss(e){ const k = fkey(e); miss[k] = Math.min((miss[k]||0)+1, 9); saveMiss();}
 function startSmart(){
-const pool = list.length? list.slice(): DATA.slice();
+let pool = list.slice();
+if(pool.length < 10 && typeof currentBlock !== "undefined" && currentBlock){
+const blkPool = DATA.filter(e => e.blk===currentBlock);
+if(blkPool.length > pool.length) pool = blkPool;
+}
+if(!pool.length) pool = DATA.slice();
 const words = shuffleArr(pool).slice(0, Math.min(10, pool.length));
 smart = {savedList:list, savedIdx:idx, pool:pool, words:words, queue:[], task:null,
 done:{}, wrong:0, total:0, finished:false};
