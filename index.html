@@ -467,11 +467,15 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 .card{border:1px solid #99f6e4!important;box-shadow:0 4px 18px rgba(19,78,74,.08)!important}
 .modebox{background:rgba(11,59,54,.95)!important}
 .modebox #m-none.on{background:rgba(255,255,255,.16);color:#ccfbf1;box-shadow:none}
+#progressview .blkprog{display:block;margin:14px 0}
+#progressview .blktitle{display:block;margin-bottom:5px}
+#progressview .blkbar{width:100%;flex:none}
+#progressview .bpleg{margin-top:5px}
 </style></head><body>
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.6</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
