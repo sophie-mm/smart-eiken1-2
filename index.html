@@ -445,11 +445,19 @@ h1{font-size:27px}
 .sheetgrid{display:block;columns:3;column-gap:10px}
 .sheetgrid.phrasegrid{columns:2}
 .sheetitem{break-inside:avoid}}
+
+.modebox{grid-template-columns:repeat(5,1fr)}
+.smart-stage{font-size:11px;letter-spacing:.22em;font-weight:800;color:#15803d;margin-bottom:8px}
+.smart-word{cursor:pointer;text-align:center;padding:26px 8px}
+.smart-word .word{font-size:38px}
+.smart-blank{font-size:30px;letter-spacing:.18em;font-weight:900;text-align:center;margin:16px 0;color:#15241a;word-break:break-all}
+.smart-ex{font-size:19px;line-height:1.8;background:#f4f8f4;border:1px solid #dde8de;border-radius:14px;padding:14px 16px;margin:12px 0}
+.smart-ex .blank{color:#b91c1c;font-weight:900;letter-spacing:.1em}
 </style></head><body>
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver2.6</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -521,6 +529,7 @@ h1{font-size:27px}
 <button id="m-hint" class="accent-lav" onclick="setMode('hint')"><span class="men">HINT</span><span class="mja">頭文字</span></button>
 <button id="m-quiz" class="accent-mint" onclick="setMode('quiz')"><span class="men">QUIZ</span><span class="mja">4択クイズ</span></button>
 <button id="m-spell" class="accent-peach" onclick="setMode('spell')"><span class="men">SPELL</span><span class="mja">スペリング</span></button>
+<button id="m-smart" class="accent-smart" onclick="setMode('smart')"><span class="men">SMART</span><span class="mja">10語回し</span></button>
 </div>
 <div class="blocknav"><div id="blockprog"></div></div>
 <div class="progress"><div id="progressbar" style="width:0%"></div></div>
@@ -1392,12 +1401,12 @@ document.getElementById("f-shuffle").disabled = reviewing;
 document.getElementById("f-flag").className = flagOnly? "on": "";
 document.getElementById("f-shuffle").className = shuffle? "on": "";
 document.getElementById("qdir").textContent = "出題：" + (quizDir==="j2e"? "意味 → 英単語": "英単語 → 意味");
-document.getElementById("qdir").style.display = (mode==="quiz")? "": "none";
+document.getElementById("qdir").style.display = (mode==="quiz" || (mode==="smart" && smart && smart.task && smart.task.stage==="quiz"))? "": "none";
 document.getElementById("score").textContent =
 mode==="quiz"? ("4択：正解 " + quizScore.ok + " / 出題 " + quizScore.total):
 mode==="spell"? ("スペリング：正解 " + spellScore.ok + " / 出題 " + spellScore.total): "";
-const accents = {learn:"", hint:"accent-lav", quiz:"accent-mint", spell:"accent-peach"};
-["learn","hint","quiz","spell"].forEach(m => {
+const accents = {learn:"", hint:"accent-lav", quiz:"accent-mint", spell:"accent-peach", smart:"accent-smart"};
+["learn","hint","quiz","spell","smart"].forEach(m => {
 document.getElementById("m-"+m).className = accents[m] + ((mode===m)? " on": "");
 });
 document.getElementById("blockprog").innerHTML = studySource === "filter"? filterProgressHtml(flags, learned, miss): blockProgressHtml(flags, learned, miss);
@@ -1423,7 +1432,8 @@ card.innerHTML = countTopHtml() + (flagOnly
 : '<p>あう単語がありません。絞り込みを変えてみてください。</p>');
 return;
 }
-if(mode==="learn") renderLearn(e, card, tools);
+if(mode==="smart") renderSmart(card, tools);
+else if(mode==="learn") renderLearn(e, card, tools);
 else if(mode==="hint") renderHint(e, card, tools);
 else if(mode==="quiz") renderQuiz(e, card, tools);
 else renderSpell(e, card, tools);
@@ -1546,7 +1556,7 @@ function answerQuiz(i){
 const e = cur(); if(!e ||!quiz || quiz.answered) return;
 quiz.answered = true; quiz.pickedI = i;
 quizScore.total++;
-if(i === quiz.correctI) quizScore.ok++; else if(bumpMiss(e)) return;
+if(i === quiz.correctI) quizScore.ok++; else if(mode==="smart") smartMiss(e); else if(bumpMiss(e)) return;
 render();
 }
 function lettersOnly(s){ return (s||"").toLowerCase().replace(/[^a-z]/g, "");}
@@ -1586,10 +1596,173 @@ const ans = inp? inp.value.trim(): "";
 spell.input = ans; spell.checked = true;
 spell.ok = lettersOnly(ans) === lettersOnly(e.w);
 spellScore.total++;
-if(spell.ok){ spellScore.ok++; setLearnedFlag(e);} else if(bumpMiss(e)) return;
+if(spell.ok){ spellScore.ok++; setLearnedFlag(e);} else if(mode==="smart") smartMiss(e); else if(bumpMiss(e)) return;
 render();
 }
-function setMode(m){ mode = m; reveal = 1; quiz = null; spell = null; render();}
+
+// --- SMARTモード: ブロックからランダム10語、WORD→QUIZ→SPELLを
+// 同じ単語が連続しない順で回す。間違いは他の語を挟んで同じ段階を再出題。
+let smart = null;
+function smartMiss(e){ const k = fkey(e); miss[k] = Math.min((miss[k]||0)+1, 9); saveMiss();}
+function startSmart(){
+const pool = list.length? list.slice(): DATA.slice();
+const words = shuffleArr(pool).slice(0, Math.min(10, pool.length));
+smart = {savedList:list, savedIdx:idx, pool:pool, words:words, queue:[], task:null,
+done:{}, wrong:0, total:0, finished:false};
+["word","quiz","spell"].forEach(st => {
+let order = shuffleArr(words);
+const last = smart.queue.length? smart.queue[smart.queue.length-1].e: null;
+if(last && order.length>1 && order[0]===last){ const t=order[0]; order[0]=order[1]; order[1]=t;}
+order.forEach(e => smart.queue.push({e:e, stage:st}));
+});
+smartAdvance();
+}
+function exitSmart(){
+if(!smart) return;
+list = smart.savedList; idx = Math.min(smart.savedIdx, Math.max(0, list.length-1));
+smart = null; quiz = null; spell = null;
+}
+function smartAdvance(){
+quiz = null; spell = null;
+smart.task = smart.queue.shift() || null;
+if(!smart.task){ smart.finished = true; return;}
+smart.revealed = false; smart.hint = 0; smart.checked = false; smart.ok = false; smart.input = "";
+idx = smart.words.indexOf(smart.task.e);
+list = smart.words;
+}
+function smartNext(){
+if(!smart) return;
+if(smart.finished){ render(); return;}
+const t = smart.task;
+let wrong = false;
+if(t.stage==="quiz" && quiz && quiz.answered && quiz.pickedI !== quiz.correctI) wrong = true;
+if(t.stage==="spell" && smart.checked && !smart.ok) wrong = true;
+if(t.stage!=="word"){
+smart.total++;
+if(wrong){
+smart.wrong++;
+// 他の単語を挟んで同じ段階を再出題（直後には出さない）
+let pos = Math.min(smart.queue.length, 3);
+while(pos < smart.queue.length && smart.queue[pos-1] && smart.queue[pos-1].e===t.e) pos++;
+smart.queue.splice(pos, 0, {e:t.e, stage:t.stage});
+} else {
+smart.done[fkey(t.e)+"|"+t.stage] = true;
+}
+}
+smartAdvance(); render();
+}
+function smartRestart(){
+if(!smart) return;
+const pool = smart.pool;
+list = pool; idx = 0;
+startSmart(); render();
+}
+function smartFinishToLearn(){ exitSmart(); mode = "learn"; reveal = 1; render();}
+function smartStageLabel(st){ return st==="word"? "WORD 単語": st==="quiz"? "QUIZ 4択": "SPELL スペリング";}
+function smartProgressHtml(){
+const cleared = Object.keys(smart.done).length;
+return '<div class="smart-stage">SMART　' + smartStageLabel(smart.task.stage) +
+'　クリア ' + cleared + ' / ' + (smart.words.length*2) + '（QUIZ・SPELL）　残り ' + (smart.queue.length+1) + '問</div>';
+}
+function renderSmart(card, tools){
+if(!smart){ card.innerHTML = '<p>SMARTを開始できませんでした。</p>'; tools.innerHTML=""; return;}
+if(smart.finished){
+card.innerHTML = '<div class="smart-stage">SMART</div><div class="mean">🎉 10語クリア！</div>' +
+'<p class="note">QUIZ・SPELL 合計 ' + smart.total + '問中、間違い ' + smart.wrong + '回でした。</p>' +
+smart.words.map(e => '<div class="wlrow"><div class="wlmain"><span class="wlw">' + esc(e.w) + '</span><span class="wlm">' + esc(e.mean) + '</span></div></div>').join("");
+tools.innerHTML = '<button onclick="smartRestart()">もう10語</button><button onclick="smartFinishToLearn()">WORDモードへ</button>';
+return;
+}
+const e = smart.task.e, st = smart.task.stage;
+if(st==="quiz"){
+renderQuiz(e, card, tools);
+card.innerHTML = smartProgressHtml() + card.innerHTML;
+return;
+}
+if(st==="word"){
+let h = smartProgressHtml();
+if(!smart.revealed){
+h += '<div class="smart-word" onclick="smart.revealed=true;render()"><span class="word">' + esc(e.w) + '</span>' + ipaHtml(e) + '</div>' +
+'<p class="note" style="text-align:center">クリックすると訳が出ます</p>';
+card.innerHTML = h;
+tools.innerHTML = '<button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button>' +
+'<button onclick="smart.revealed=true;render()">訳を見る</button>';
+} else {
+h += '<div class="wordrow"><span class="word">' + esc(e.w) + '</span>' + ipaHtml(e) +
+'<button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button>' +
+(e.ex? '<button class="speak" onclick="speakEntry(cur(),\'example\')">🔊 例文</button>': '') + '</div>';
+h += '<div class="mean">' + esc(e.mean) + '</div>' + exHtml(e) + metaHtml(e);
+card.innerHTML = h;
+tools.innerHTML = flagButtonsHtml(e) + '<button onclick="next()">次へ →</button>';
+}
+return;
+}
+// SPELL
+const letters = e.w.replace(/[^A-Za-z]/g, "");
+const shown = Math.min(letters.length, 1 + Math.max(0, smart.hint-1));
+let blank = "";
+let li = 0;
+for(const ch of e.w){
+if(/[A-Za-z]/.test(ch)){ blank += (li < shown)? ch: "_"; li++;}
+else blank += ch;
+}
+let h = smartProgressHtml() + '<div class="mean">' + esc(e.mean) + '</div>';
+h += '<div class="smart-blank">' + esc(blank) + '</div>';
+h += '<p class="note" style="text-align:center">頭文字は表示済み・全' + letters.length + '文字</p>';
+if(smart.hint >= 1) h += smartClozeHtml(e);
+h += '<p><input type="text" id="spellinput" placeholder="英単語を入力" autocomplete="off" autocapitalize="off" spellcheck="false"></p>';
+if(smart.checked){
+h += '<div class="result ' + (smart.ok? "ok": "ng") + '">' + (smart.ok? "⭕ 正解！": "❌ 不正解…（他の単語のあと、もう一度出ます）") +
+'<br>正しいつづり：<b>' + esc(e.w) + '</b> <button class="speak" onclick="speakEntry(cur(),\'word\')">🔊</button><br>あなたの答え：' + esc(smart.input) + '</div>';
+h += exHtml(e) + metaHtml(e);
+}
+card.innerHTML = h;
+const inp = document.getElementById("spellinput");
+if(inp){
+inp.value = smart.input || "";
+if(!smart.checked) inp.focus(); else inp.disabled = true;
+inp.addEventListener("input", () => { smart.input = inp.value;});
+}
+tools.innerHTML = smart.checked
+? '<button onclick="next()">次へ →</button>'
+: '<button onclick="smartHint()">ヒント' + (smart.hint===0? "（例文）": "（＋1文字）") + '</button><button onclick="smartCheckSpell()">答え合わせ</button>';
+}
+function smartHint(){
+if(!smart || smart.checked) return;
+const inp = document.getElementById("spellinput");
+if(inp) smart.input = inp.value;
+smart.hint++;
+render();
+}
+function smartCheckSpell(){
+if(!smart || smart.checked) return;
+const e = smart.task.e;
+const inp = document.getElementById("spellinput");
+const ans = inp? inp.value.trim(): "";
+smart.input = ans; smart.checked = true;
+smart.ok = lettersOnly(ans) === lettersOnly(e.w);
+spellScore.total++;
+if(smart.ok){ spellScore.ok++; setLearnedFlag(e);} else smartMiss(e);
+render();
+}
+function smartClozeHtml(e){
+if(!e.ex) return '<p class="note">例文なし</p>';
+const en = e.ex.split("\n")[0];
+const jp = (e.exj||"").split("\n")[0] || "";
+const w = e.w.trim();
+const stem = w.replace(/e$/, "");
+const pat = new RegExp("\\b(" + [w, w+"s", w+"es", w+"d", w+"ed", stem+"ing", w.replace(/y$/,"ies"), w.replace(/y$/,"ied")]
+.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "i");
+const blankSpan = '<span class="blank">' + "_".repeat(Math.max(3, w.replace(/[^A-Za-z]/g,"").length)) + '</span>';
+let shown;
+if(pat.test(en)) shown = esc(en).replace(new RegExp(pat.source, "i"), blankSpan);
+else shown = esc(en) + ' ' + blankSpan;
+return '<div class="smart-ex">' + shown + (jp? '<div class="exjp">' + esc(jp) + '</div>': '') + '</div>';
+}
+function setMode(m){
+if(m==="smart"){ if(mode!=="smart") startSmart(); mode = "smart"; render(); return;}
+if(mode==="smart") exitSmart();
+mode = m; reveal = 1; quiz = null; spell = null; render();}
 function toggleDir(){ quizDir = (quizDir==="j2e")? "e2j": "j2e"; quiz = null; render();}
 // 覚えた / 覚えてないは排他的。覚えたにすると覚えてないが外れ、
 // 復習待ちからも外れる（間違えた回数が残っていても）。
@@ -1896,6 +2069,7 @@ if(!list.length) return;
 idx = (idx-1+list.length)%list.length; reveal=1; quiz=null; spell=null; render();
 }
 function next(){
+if(mode==="smart"){ smartNext(); return;}
 removedStack = [];
 if(!list.length) return;
 if(reviewing && idx >= list.length-1){ endReview(); return;}
