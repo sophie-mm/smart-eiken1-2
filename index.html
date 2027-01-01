@@ -475,7 +475,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.6</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.7</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -544,10 +544,10 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div id="studyview" style="display:none">
 <div class="modebox">
 <button id="m-none" class="on" onclick="setMode('none')"><span class="men">モードを</span><span class="mja">選んでください</span></button>
+<button id="m-smart" class="accent-smart" onclick="setMode('smart')"><span class="men">SMART</span><span class="mja">10語回し</span></button>
 <button id="m-learn" onclick="setMode('learn')"><span class="men">WORD</span><span class="mja">単語</span></button>
 <button id="m-quiz" class="accent-mint" onclick="setMode('quiz')"><span class="men">QUIZ</span><span class="mja">4択クイズ</span></button>
 <button id="m-spell" class="accent-peach" onclick="setMode('spell')"><span class="men">SPELL</span><span class="mja">スペリング</span></button>
-<button id="m-smart" class="accent-smart" onclick="setMode('smart')"><span class="men">SMART</span><span class="mja">10語回し</span></button>
 </div>
 <div class="blocknav"><div id="blockprog"></div></div>
 <div class="progress"><div id="progressbar" style="width:0%"></div></div>
@@ -1439,7 +1439,7 @@ document.getElementById("blockprog").innerHTML = studySource === "filter"? filte
 const showMissBtns = (mode==="quiz" || mode==="spell");
 document.getElementById("missbtn").style.display = showMissBtns? "": "none";
 document.getElementById("clearmissbtn").style.display = showMissBtns? "": "none";
-if(mode==="smart" && smart && smart.task){ list = smart.words; idx = smart.words.indexOf(smart.task.e); }
+if(mode==="smart" && smart && smart.task){ list = smart.words.slice(); idx = Math.max(0, smart.words.indexOf(smart.task.e)); }
 const e = cur();
 countCard(e);
 scheduleAutoSpeak(e);
@@ -1716,7 +1716,7 @@ smart.task = smart.queue.shift() || null;
 if(!smart.task){ smart.finished = true; return;}
 smart.revealed = false; smart.spokenKey = null; smart.hint = 0; smart.checked = false; smart.ok = false; smart.input = "";
 idx = smart.words.indexOf(smart.task.e);
-list = smart.words;
+list = smart.words.slice();
 }
 function smartNext(){
 if(!smart) return;
@@ -1879,6 +1879,7 @@ delete learned[k]; saveLearned();
 render(); return;
 }
 setLearnedFlag(e);
+if(mode==="smart"){ render(); return;}
 if(reviewing){ render(); return;}
 if(flagOnly){ buildList(); return;}
 removedStack.push({e:e, idx:idx, list:list});
