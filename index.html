@@ -470,7 +470,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.8</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver3.9</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -1667,7 +1667,7 @@ if(blkPool.length > pool.length) pool = blkPool;
 if(!pool.length) pool = DATA.slice();
 const words = shuffleArr(pool).slice(0, Math.min(10, pool.length));
 smart = {savedList:list, savedIdx:idx, pool:pool, words:words, queue:[], task:null,
-done:{}, wrong:0, total:0, finished:false};
+done:{}, wrong:0, total:0, finished:false, history:[]};
 // 3語ずつの組で、WORD→QUIZ→(次の組のWORD)→SPELL…と挟んで回す
 const groups = [];
 const sizes = words.length===10? [3,3,2,2]: null;
@@ -1704,6 +1704,9 @@ function smartNext(){
 if(!smart) return;
 if(smart.finished){ render(); return;}
 const t = smart.task;
+smart.history.push({task:t, queue:smart.queue.slice(), done:Object.assign({},smart.done),
+total:smart.total, wrong:smart.wrong, revealed:smart.revealed, hint:smart.hint,
+checked:smart.checked, ok:smart.ok, input:smart.input, quiz:quiz});
 let wrong = false;
 if(t.stage==="quiz" && quiz && quiz.answered && quiz.pickedI !== quiz.correctI) wrong = true;
 if(t.stage==="spell" && smart.checked && !smart.ok) wrong = true;
@@ -2137,6 +2140,17 @@ r.onerror = () => { showBackupMsg("ファイルを読めませんでした。");
 r.readAsText(file);
 }
 function prev(){
+if(mode==="smart"){
+if(!smart ||!smart.history ||!smart.history.length) return;
+const h = smart.history.pop();
+smart.task = h.task; smart.queue = h.queue; smart.done = h.done;
+smart.total = h.total; smart.wrong = h.wrong; smart.finished = false;
+smart.revealed = h.revealed; smart.hint = h.hint; smart.checked = h.checked;
+smart.ok = h.ok; smart.input = h.input; smart.spokenKey = fkey(h.task.e);
+quiz = h.quiz; spell = null;
+idx = smart.words.indexOf(h.task.e); list = smart.words;
+render(); return;
+}
 const top = removedStack[removedStack.length-1];
 if(top && top.list === list){
 removedStack.pop();
