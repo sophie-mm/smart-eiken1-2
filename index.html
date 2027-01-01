@@ -471,7 +471,7 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <div class="apphead">
 <div class="eyebrow">EIKEN GRADE 1 · VOCABULARY</div>
 <div class="apptitle"><div><h1>SMART<span class="two">2</span> <span style="font-size:17px">英検1級 語彙</span></h1>
-<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.4</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
+<div class="appsub">17,211 entries · 203 blocks <span class="ttl-badge">smart2 ver4.5</span><span class="ttl-badge ver">data ver8.6</span> <span class="ipaloc">発音 <button id="ipa-us" onclick="setIpaLocale('us')">米国</button><button id="ipa-uk" onclick="setIpaLocale('uk')">英国</button></span> <label class="ttsfall" title="生成音声を読み込めないときに、端末の読み上げで代わりに読むかどうか"><input type="checkbox" id="tts-fallback" onchange="setTtsFallback(this.checked)"> 読めない時は端末読み上げ</label></div></div>
 <button class="helpbtn" onclick="showHelp()" title="使い方">?</button></div>
 <span id="hdrnav"><button id="hdr-list" class="hdbtn" onclick="showWordList()">一覧</button><button id="hdr-top" class="hdbtn" onclick="showOverview()">TOP画面へ</button><button id="hdr-back" class="hdbtn" onclick="showOverview()">TOP画面へ</button></span>
 <div class="stats">
@@ -603,10 +603,16 @@ body{background:linear-gradient(180deg,#99f6e4 0,#ccfbf1 200px,#f0fdfa 440px,#f7
 <p class="sheetnote">英語だけ見て、重点学習にしたいものにチェックしてね。そのまま保存されます。TOPの「☑ 重点学習」から一覧で見られます。</p>
 <div id="sheetbody"></div>
 </div>
+<div id="progressview" style="display:none">
+<div style="margin-top:14px"><button class="backbtn" onclick="showOverview()">‹ TOP</button></div>
+<h2 style="font-size:27px;margin:10px 0 2px">📊 進捗</h2>
+<div id="progressbody"></div>
+</div>
 <nav class="bottomnav" id="bottomnav">
 <button data-nav="overview" onclick="showOverview()"><span class="bic">⌂</span>TOP</button>
 <button data-nav="wordlist" onclick="showWordList()"><span class="bic">☰</span>一覧</button>
 <button data-nav="checked" onclick="showChecked()"><span class="bic">☑</span>重点学習</button>
+<button data-nav="progress" onclick="showProgress()"><span class="bic">📊</span>進捗</button>
 <button data-nav="filter" onclick="toggleFilterPanel()"><span class="bic">⚙</span>絞り込み</button>
 </nav>
 <div id="printarea"></div>
@@ -918,6 +924,7 @@ document.getElementById("helpview").style.display = v==="help"? "": "none";
 document.getElementById("customview").style.display = v==="custom"? "": "none";
 document.getElementById("sheetview").style.display = v==="sheet"? "": "none";
 document.getElementById("checkedview").style.display = v==="checked"? "": "none";
+document.getElementById("progressview").style.display = v==="progress"? "": "none";
 document.body.dataset.view = v;
 document.querySelectorAll("#bottomnav button").forEach(b => b.classList.toggle("on", b.dataset.nav === v || (v==="overview" && filterOpen && b.dataset.nav==="filter")));
 helpOpen = (v==="help");
@@ -2568,6 +2575,24 @@ function renderTop(){
 }
 /* --- 重点学習（☑）一覧 --- */
 let chkCat = "all", chkShown = 30;
+function showProgress(){ renderProgress(); showView("progress"); window.scrollTo(0,0);}
+function renderProgress(){
+let chk = 0, missTotal = 0;
+DATA.forEach(e => { const k = fkey(e); if(checks[k]) chk++; missTotal += (miss[k] || 0);});
+let h = '<div class="appsub" style="display:block">今日 ' + dailyCountToday() + '回　・　☑ 重点学習 ' + chk + '語　・　✕ 合計 ' + missTotal + '回</div>';
+h += progressHtml(flags, learned, miss, DATA, "全体（" + DATA.length + "語）");
+const groups = ["両方","語彙のみ","長文のみ","なし","フレーズ","追加"];
+groups.forEach(g => {
+const ws = DATA.filter(e => { const b = BLOCK_BY_NO.get(e.blk); return b && b.g === g;});
+if(ws.length) h += progressHtml(flags, learned, miss, ws, GROUP_LABEL[g] + "（" + ws.length + "語）");
+});
+h += '<h3 style="margin:18px 0 6px">ブロック別</h3>';
+BLOCKS.forEach(b => {
+const ws = DATA.filter(e => e.blk === b.n);
+if(ws.length) h += progressHtml(flags, learned, miss, ws, "No." + b.n + " " + (GROUP_LABEL[b.g] || ""));
+});
+document.getElementById("progressbody").innerHTML = h;
+}
 function showChecked(){
   if(reviewing) exitReviewState();
   chkShown = 30;
